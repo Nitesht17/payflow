@@ -32,7 +32,14 @@ public class PaymentEventProducer {
 
     public void publishPaymentEvent(String message)
     {
-        log.info("Publishing payment event: {}", message);
-        kafkaTemplate.send(TOPIC, message);
+        try {
+            log.info("Publishing payment event: {}", message);
+            kafkaTemplate.send(TOPIC, message);
+        }
+        catch(Exception e)
+        {
+            // Log the error but don't fail the main transaction
+            log.error("Failed to publish payment event: {}", e.getMessage());
+        }
     }
 }
